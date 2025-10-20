@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conga!</title>
+    <style>
+        /* Part 1: CSS Reset */
+        html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code, del, dfn, em, img, ins, kbd, q, s, samp, small, strike, strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary, time, mark, audio, video {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            font-size: 100%;
+            font: inherit;
+            vertical-align: baseline;
+        }
+        article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section { display: block; }
+        body { line-height: 1; }
+        ol, ul { list-style: none; }
+        blockquote, q { quotes: none; }
+        blockquote:before, blockquote:after, q:before, q:after { content: ''; content: none; }
+        table { border-collapse: collapse; border-spacing: 0; }
+
+        /* Part 2: Main Application Styles */
+        html { display: table; width: 100%; }
+        body {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            font-family: sans-serif;
+            -webkit-font-smoothing: antialiased;
+            color: #444;
+            background-color: #000;
+            perspective: 1000px;
+        }
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        canvas { image-rendering: auto; image-rendering: crisp-edges; image-rendering: pixelated; }
+        button {
+            font: inherit;
+            appearance: none;
+            -webkit-appearance: none;
+            outline: none;
+            padding: 8px 16px;
+            color: black;
+            text-shadow: 0px 1px 2px rgba(255, 255, 255, 0.15);
+            background-color: #ad68d9;
+            background-image: linear-gradient(#ad68d9 0%, #a960d7 100%);
+            box-shadow: inset 0px 0px 2px rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+        }
+        button:hover {
+            transform: scale(1.05);
+            background-image: linear-gradient(#c391e3 0%, #bf89e1 100%);
+        }
+        button:active { transform: scale(0.95); opacity: 0.5; }
+        audio { position: absolute; width: 0px; height: 0px; visibility: hidden; }
+
+        @keyframes Cue-In {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .cue-in { animation: Cue-In 2s ease-in-out; }
+
+        /* --- STYLE FOR YOUR CUSTOM TEXT LINK --- */
+        #custom-text-link {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #CCCCCC;
+            opacity: 0.8;
+            z-index: 100;
+            text-decoration: none; /* Removes the underline */
+            transition: opacity 0.2s; /* Add a nice hover effect */
+        }
+        #custom-text-link:hover {
+            opacity: 1; /* Make it fully visible on hover */
+        }
+
+    </style>
+</head>
+<body>
+    <audio loop>
+        <source src="pun1.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        // All the animation JavaScript is here...
+        const Random={floatValue:(min,max)=>Math.random()*(max-min)+min,integerValue:(min,max)=>Math.floor(Math.random()*(max-min+1))+min,color:()=>'#'+Math.floor(16777215*Math.random()).toString(16).padStart(6,'0')};CanvasRenderingContext2D.prototype.roundedRect=function(x,y,width,height,radius){if(width<2*radius)radius=width/2;if(height<2*radius)radius=height/2;this.beginPath();this.moveTo(x+radius,y);this.arcTo(x+width,y,x+width,y+height,radius);this.arcTo(x+width,y+height,x,y+height,radius);this.arcTo(x,y+height,x,y,radius);this.arcTo(x,y,x+width,y,radius);this.closePath();return this};class Sprite{constructor(image,frames){const canvas=document.createElement("canvas");canvas.width=image.width;canvas.height=image.height;const context=canvas.getContext("2d");context.drawImage(image,0,0);this.canvas=canvas;this.frames=frames}drawFrame(ctx,frameIndex,x,y,w,h){const frame=this.frames[frameIndex];w=w||frame.width;h=h||frame.height;ctx.drawImage(this.canvas,frame.x,frame.y,frame.width,frame.height,x,y,w,h)}static GeometryHorizontalLinear(frameWidth,frameHeight,frameCount){const frames=[];for(let i=0;i<frameCount;i++){frames.push({x:frameWidth*i,y:0,width:frameWidth,height:frameHeight})}return frames}}
+        class Scene{constructor(){this.lastTime=0;this.elapsedTime=0;this.element=document.createElement("canvas");this.context=this.element.getContext("2d");this._size={width:1,height:1}}mainLoop(){const now=Date.now();const dt=(now-this.lastTime)/1e3;this.update(dt);this.render();this.lastTime=now;requestAnimationFrame(this.mainLoop.bind(this))}update(dt){}render(){}sizeDidChange(){}get size(){return{width:this._size.width,height:this._size.height}}set size(newSize){this.element.width=newSize.width;this.element.height=newSize.height;this._size={width:newSize.width,height:newSize.height};this.sizeDidChange()}}
+        class KongaScene extends Scene{constructor(){super();this.backgroundColor='#000';this.containerColor='#000';this.entities=[];this.protagonist=null;this.sprites={};const dittoImage=new Image;dittoImage.onload=()=>{const frameWidth=33;const frameHeight=29;const frameCount=4;const dittoSprite=new Sprite(dittoImage,Sprite.GeometryHorizontalLinear(frameWidth,frameHeight,frameCount));this.sprites.ditto=dittoSprite;this.mainLoop()};dittoImage.src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAAAdAgMAAAAWQyy/AAAADFBMVEX///+4YOA4ODj4+PhASPNeAAAAAXRSTlMAQObYZgAAAStJREFUeF6l08FqhEAMBuBhbk6fYyj6Pgmul3pZEN9hWV8i9FgvC3X6PELpe2zP9Y/pyCLLFprLoP83STzo/lv+/ZEoGGwMw10RacmePmML4PfOjyqev6WGKDs/Kth40QiEXInxLPzxle+WHUS8kgoi6vU8zzaobIQB31R4QrU4T9RVKl5ngpheaBP1KlmWLlU4z0iCJioORKxCmzm5nDSJAOx0jxthdEBwzOLIkJyFIEGgQpvVqxSMhVRxQKCiEYhozQtbPV/Fmx6iJE5ErYkWgi8mlOYkEiVZxQRpglUojSZB9wJUTDoxkTeMN4J3ot0JT79CTMifRUmUEtV5803EJcD3+5ScS+MmML+feHBhCcKSWOVvw9s07H+LTdwvL/1Fp9yvaggJUx/WD0e0wREEScedAAAAAElFTSuQmCC"}
+        sizeDidChange(){this.context.imageSmoothingEnabled=false}createEntity(){const ditto=this.sprites.ditto;const frame=ditto.frames[0];const direction=Random.integerValue(0,1);const scale=Random.integerValue(4,16);const opacity=Random.floatValue(.1,1);const speedX=Random.integerValue(400,1e3)*(direction?1:-1);const{width,height}=this.size;const intrinsicSize={width:frame.width,height:frame.height};const scaledSize={width:intrinsicSize.width*scale,height:intrinsicSize.height*scale};return{sprite:ditto,animationFrameDuration:.085,animationFrame:0,time:0,speed:{x:speedX,y:0},size:scaledSize,origin:{x:direction?-scaledSize.width:width,y:Random.integerValue(0,height-scaledSize.height)},opacity:opacity,intrinsicSize:intrinsicSize}}
+        update(dt){this.elapsedTime+=dt;if(this.elapsedTime>=.4){this.elapsedTime=0;this.backgroundColor=Random.color();this.containerColor=Random.color();if(this.entities.length<50){this.entities.push(this.createEntity())}}if(!this.protagonist){this.protagonist=this.createEntity();this.protagonist.speed.x=0;this.protagonist.opacity=1;this.entities.push(this.protagonist)}const{width:sw,height:sh}=this.size;const p=this.protagonist;const maxSize={width:Math.min(sw*.8,600),height:Math.min(sh*.8,600)};const scaleX=maxSize.width/p.intrinsicSize.width;const scaleY=maxSize.height/p.intrinsicSize.height;const scale=Math.min(scaleX,scaleY);p.size={width:p.intrinsicSize.width*scale,height:p.intrinsicSize.height*scale};p.origin.x=Math.round(.5*(sw-p.size.width));p.origin.y=Math.round(.5*(sh-p.size.height));const entitiesToRemove=[];this.entities.forEach((entity,index)=>{entity.time+=dt;if(entity.time>=entity.animationFrameDuration){entity.time=0;entity.animationFrame=(entity.animationFrame+1)%entity.sprite.frames.length}entity.origin.x+=entity.speed.x*dt;if(entity.origin.x>sw||entity.origin.x<-entity.size.width){entitiesToRemove.push(index)}});for(let i=entitiesToRemove.length-1;i>=0;i--){this.entities.splice(entitiesToRemove[i],1)}}
+        render(){const ctx=this.context;const{width,height}=this.size;ctx.globalAlpha=1;ctx.fillStyle=this.backgroundColor;ctx.fillRect(0,0,width,height);if(width>64&&height>64){ctx.fillStyle=this.containerColor;ctx.roundedRect(32,32,width-64,height-64,12).fill()}for(const entity of this.entities){ctx.globalAlpha=entity.opacity;entity.sprite.drawFrame(ctx,entity.animationFrame,entity.origin.x,entity.origin.y,entity.size.width,entity.size.height)}}}
+        class MainController{constructor(container){this.container=container;const scene=new KongaScene;scene.element.style.display="none";container.appendChild(scene.element);window.addEventListener("resize",this.handleResize.bind(this));this.scene=scene;this.handleResize();const loadingElement=document.createElement("span");loadingElement.textContent="Preparing…";const audioPlayer=document.getElementsByTagName("audio")[0];audioPlayer.addEventListener("play",()=>{if(loadingElement.parentNode){loadingElement.parentNode.removeChild(loadingElement)}scene.element.classList.add("cue-in");scene.element.style.display="block";document.title="Conga!"});const button=document.createElement("button");button.textContent="Trust me";button.addEventListener("click",()=>{button.parentNode.removeChild(button);container.appendChild(loadingElement);audioPlayer.play().catch(e=>console.error("Audio playback failed:",e))});container.appendChild(button)}handleResize(){this.scene.size={width:Math.floor(window.innerWidth),height:Math.floor(window.innerHeight)}}}
+        function awake(){window.controller=new MainController(document.body)}document.addEventListener("DOMContentLoaded",awake);
+    </script>
+    
+    <a id="custom-text-link" href="https://www.instagram.com/gurudatttt" target="_blank" rel="noopener noreferrer">
+        gurudatttt
+    </a>
+
+</body>
+</html>
